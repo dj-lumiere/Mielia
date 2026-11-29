@@ -1055,6 +1055,9 @@ A member routine written outside a generic type names its parameters on the rece
     `Set[Unknown]`, `Dict[Unknown, T]`, values of different types are never equal, and a type with no `==` or hash
     stops the program with `StoredOperationError`. A value of another protocol's place goes into an `Unknown` place as
     itself (`var u: Unknown = e`).
+    A parameter written `Unknown` is a hidden type parameter like any protocol parameter (built per type): `is`, `to`,
+    `when x is T` work on it, decided at build time for a known type and at run time for a value kept as an `Unknown`.
+    A bare number is an `Int`, so `x.is[S64]()` is false for `describe(x: 5)`.
 
 ## 13. Text and formatting
 
