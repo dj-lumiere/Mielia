@@ -1042,7 +1042,19 @@ A member routine written outside a generic type names its parameters on the rece
   - A place needing the routines of several protocols uses a protocol that obeys them all (`protocol Combatant` with
     `obeys Enemy, Attackable`). A type obeys such a protocol by obeying every parent (`obeys`, or having their
     routines), or by writing `obeys Combatant`.
-  - A value of a type parameter going into a stored place is ME-S716: put it in where its type is known.
+  - A value of the type parameter `T` going into a stored place of `Enemy` is fine when `T` is known to obey `Enemy`
+    (`needs T obeys Enemy`, or the parameter is written `e: Enemy`). Otherwise it is ME-S716: add `needs T obeys Enemy`.
+  - `x.is[Cat]()` and `try x.to[Cat]()` exist on every stored value of a protocol. `to` copies a record, gives the same
+    entity for an entity, and gives `none` under `try` when the type differs (`StoredTypeError` without `try`).
+  - A stored value shows itself as its value: `f"{e}"` is `Bat(wings: 2)`.
+  - A lambda or `Callable[...]` parameter written as a protocol is a stored value: `(x: Enemy) => x.hp()`.
+  - **`Unknown`** is a protocol every type obeys (never written `obeys Unknown`). A place written `Unknown` (variable,
+    member variable, `List[Unknown]`, `Unknown?`, `-> Unknown`) keeps a value of any type with its type, by the same
+    machinery as any protocol place: a value goes in as it is (`xs.add_last(value: 5)`). `when u is Slime as s`,
+    `u.is[Slime]()`, `try u.to[Slime]()` ask what it is. `Unknown` compares and hashes as its value: `==`, `!=`,
+    `Set[Unknown]`, `Dict[Unknown, T]`, values of different types are never equal, and a type with no `==` or hash
+    stops the program with `StoredOperationError`. A value of another protocol's place goes into an `Unknown` place as
+    itself (`var u: Unknown = e`).
 
 ## 13. Text and formatting
 
@@ -1584,7 +1596,7 @@ routine start()
     var p = Point(x: 1, y: 2)
     var y: S64 = 9
     p = poked(target: p, memvar: "y", value: y)        # a record changes only as a copy
-    var u = Unknown(from: p)
+    var u: Unknown = p
     show(u.is[Point]())                                # true
     when try u.to[Point]()
         is None => show("not a Point")
@@ -1594,13 +1606,13 @@ routine start()
     show(seen.is_alive())                              # true
 ```
 
-- `Unknown(from: value)` keeps a copy of a record (any non-entity value) or one more name for an entity
-  (`Unknown(from: an_unknown)` is that same `Unknown`). `u.is[T]()`, `try u.to[T]()` (absent when the kept
-  value is not a `T`), `u.represent()` (`f"{u}"` shows the kept value), `u.serialize()`, `u.type_info()`.
-  Every verb below also takes an `Unknown` target and works on what it keeps. `u == v` is true when both keep
-  values of one type that are equal by that type's own `==` (values of two types are never equal), and `u.hash()`
-  is the kept value's hash, so `Unknown` works as a `Set`/`Dict` key. A kept type with no `==` or no hash fails
-  loudly when compared or hashed (`UnknownOperationError`, naming the type).
+- `Unknown` (see Stored values of a protocol) keeps a value as it is: a copy of a record (any non-entity value) or the
+  same entity. `u.is[T]()`, `try u.to[T]()` (absent when the kept value is not a `T`), `u.represent()` (`f"{u}"` shows
+  the kept value), `u.serialize()`, and `type_info(of: u)` for its type. Every verb below also takes an `Unknown` target
+  and works on what it keeps. `u == v` is true when both keep values of one type that are equal by that type's own `==`
+  (values of two types are never equal), and `u.hash()` is the kept value's hash, so `Unknown` works as a `Set`/`Dict`
+  key. A kept type with no `==` or no hash fails loudly when compared or hashed (`StoredOperationError`, naming the
+  type).
 - `type_name(of:)`: the unqualified type name (this replaces `x.type_name()`: a program can't import
   `BuilderQuery`, ME-S116). `type_info(of:) -> TypeInfo`: an entity with `name`, `full_name`, `module_name`, `kind`
   (`TypeKind`: `RECORD`, `ENTITY`, `CRASHABLE`, `CHOICE`, `FLAGS`, `VARIANT`, `ROUTINE`), `memvars`
