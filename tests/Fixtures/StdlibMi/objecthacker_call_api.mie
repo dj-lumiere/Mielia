@@ -65,15 +65,15 @@ routine start()
     hero.rename(to: "Ada")
     var power: S64 = 10
     var three: S64 = 3
-    show(f"attack: {call(target: hero, name: "attack", args: {"power": Unknown(from: power)})}")
-    show(f"attack twice: {call(target: hero, name: "attack", args: {"power": Unknown(from: power), "times": Unknown(from: three)})}")
-    call(target: hero, name: "rename", args: {"to": Unknown(from: "Bea")})
+    show(f"attack: {call(target: hero, name: "attack", args: {"power": power})}")
+    show(f"attack twice: {call(target: hero, name: "attack", args: {"power": power, "times": three})}")
+    call(target: hero, name: "rename", args: {"to": "Bea"})
     show(f"renamed: {hero.name}, hp: {hero.hp}")
     show(f"direct: {hero.attack(power: 1)}")
 
     var p = Point(x: 3, y: 4)
     show(f"sum: {call(target: p, name: "sum", args: Dict[Text, Unknown]())}")
-    show(f"sum through Unknown: {call(target: Unknown(from: p), name: "Tests/StdlibMi/ObjectHackerCallApi.Point.sum", args: Dict[Text, Unknown]())}")
+    show(f"sum through Unknown: {call(target: p, name: "Tests/StdlibMi/ObjectHackerCallApi.Point.sum", args: Dict[Text, Unknown]())}")
     show(f"direct sum: {p.sum()} origin: {Point.origin()}")
 
     var info = type_info(of: hero)
@@ -85,7 +85,7 @@ routine start()
     for c in info.creators
         show(f"creator {c.name} with {c.parameters.count()} parameters")
 
-    var made = create(type: info, args: {"name": Unknown(from: "Cid"), "hp": Unknown(from: three)})
+    var made = create(type: info, args: {"name": "Cid", "hp": three})
     when try made.to[Hero]()
         is None => show("create: not a Hero")
         else as cid => show(f"create: {cid.name} {cid.hp}")
@@ -102,7 +102,7 @@ routine start()
     var n: S64 = 21
     for r in routines(in: "Tests/StdlibMi/ObjectHackerCallApi")
         if r.name == "twice"
-            show(f"twice: {call(info: r, args: {"n": Unknown(from: n)})}")
+            show(f"twice: {call(info: r, args: {"n": n})}")
     for r in type_info(of: p).routines
         if r.name == "origin"
             show(f"origin by info: {call(info: r, args: Dict[Text, Unknown]())}")
@@ -111,5 +111,5 @@ routine start()
     show_problem(hero: hero, name: "unused", args: Dict[Text, Unknown]())
     show_problem(hero: hero, name: "fly", args: Dict[Text, Unknown]())
     show_problem(hero: hero, name: "attack", args: Dict[Text, Unknown]())
-    show_problem(hero: hero, name: "attack", args: {"power": Unknown(from: 5)})
+    show_problem(hero: hero, name: "attack", args: {"power": 5})
     show("DONE")

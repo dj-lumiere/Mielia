@@ -25,19 +25,6 @@ crashable NoSuchMemberVariableError
 routine NoSuchMemberVariableError.crash_message() -> Text
     return f"'{me.type_name}' has no member variable '{me.memvar}'"
 
-### Raised when two `Unknown`s are compared, or one is hashed, and the kept value's type has no `==` or no hash.
-crashable UnknownOperationError
-    ### The kept value's type.
-    type_name: Text
-    ### The operation the type does not have (`==` or `hash()`).
-    operation: Text
-
-### Returns the message for an operation the kept value's type does not have.
-### :returns: The message.
-@readonly
-routine UnknownOperationError.crash_message() -> Text
-    return f"'{me.type_name}' has no {me.operation}, so the values an Unknown keeps of it cannot be compared or hashed. Give '{me.type_name}' one with 'obeys Equatable' or 'obeys Hashable', or compare them another way."
-
 ### Raised when `poke` or `poked` is given a value of another type than the member variable holds.
 crashable MemberVariableTypeError
     ### The target's type.
@@ -75,7 +62,7 @@ routine PokeKindError.crash_message() -> Text
 ### :returns: The unqualified type name.
 routine type_name(of: T) -> Text
 needs AnyType T
-    return Unknown(from: of).type_fact().name
+    return Held(value: of).type_fact().name
 
 ### Finds the member variable a verb names, with the type it holds.
 ### :param fact: The description of the type that has the member variable.
@@ -94,7 +81,7 @@ secret routine memvar_type(fact: TypeFact, memvar: Text) -> TypeFact
 ### :throws: {NoSuchMemberVariableError} when target has no member variable of that name.
 routine peek(target: T, memvar: Text) -> Unknown
 needs AnyType T
-    var held = Unknown(from: target)
+    var held = Held(value: target)
     when held.peek_memvar(memvar: memvar)
         is None => throw NoSuchMemberVariableError(type_name: held.type_fact().name, memvar: memvar)
         else as found => return found
@@ -110,14 +97,14 @@ needs AnyType T
 routine poke(target: T, memvar: Text, value: V)
 needs AnyType T
 needs AnyType V
-    var held = Unknown(from: target)
-    var new_value = Unknown(from: value)
+    var held = Held(value: target)
+    var new_value: Unknown = value
     var fact = held.type_fact()
     if not held.is_entity()
         throw PokeKindError(type_name: fact.name, is_entity: false)
     var expected = memvar_type(fact: fact, memvar: memvar)
-    if not held.poke_memvar(memvar: memvar, value: new_value)
-        throw MemberVariableTypeError(type_name: fact.name, memvar: memvar, expected: expected.name, value_type: new_value.type_fact().name)
+    if not held.poke_memvar(memvar: memvar, value: Held(value: new_value))
+        throw MemberVariableTypeError(type_name: fact.name, memvar: memvar, expected: expected.name, value_type: Held(value: new_value).type_fact().name)
     return
 
 ### A copy of a record with one member variable changed, `secret` ones included. The record given stays as it
@@ -132,16 +119,17 @@ needs AnyType V
 routine poked(target: T, memvar: Text, value: V) -> T
 needs RecordType T
 needs AnyType V
-    var held = Unknown(from: target)
-    var changed = poked_unknown(held: held, memvar: memvar, value: Unknown(from: value))
-    return changed.kept_as[T]()
+    var held = Held(value: target)
+    var new_value: Unknown = value
+    var changed = poked_unknown(held: held, memvar: memvar, value: Held(value: new_value))
+    return changed.to[T]()
 
 ### A copy of a kept record with one member variable changed.
 ### :param held: The kept record.
 ### :param memvar: The name of the member variable.
 ### :param value: The new value of the member variable.
 ### :returns: The changed copy. Crashes when the value is an entity, or when the new value is not of the member variable's type.
-secret routine poked_unknown(held: Unknown, memvar: Text, value: Unknown) -> Unknown
+secret routine poked_unknown(held: Held, memvar: Text, value: Held) -> Unknown
     var fact = held.type_fact()
     if held.is_entity()
         throw PokeKindError(type_name: fact.name, is_entity: true)

@@ -69,12 +69,7 @@ routine TypeInfo.obeys_protocol(name: Text) -> Bool
 ### :returns: The description.
 routine type_info(of: T) -> TypeInfo
 needs AnyType T
-    return info_from(fact: Unknown(from: of).type_fact(), seen: Dict[U64, TypeInfo]())
-
-### The description of the type of an `Unknown`'s kept value.
-### :returns: The description.
-routine Unknown.type_info() -> TypeInfo
-    return info_from(fact: me.type_fact(), seen: Dict[U64, TypeInfo]())
+    return info_from(fact: Held(value: of).type_fact(), seen: Dict[U64, TypeInfo]())
 
 ### The member variables of target's type, `secret` ones included, in declaration order: `type_info(of: target).memvars`.
 ### :param of: Any value or entity.
@@ -266,7 +261,7 @@ secret routine routine_info_from(fact: RoutineFact, owner: TypeHandle, seen: Dic
 ### :throws: {ArgumentError} when the arguments do not fit the routine.
 routine call(target: T, name: Text, args: Dict[Text, Unknown]) -> Unknown
 needs AnyType T
-    var held = Unknown(from: target)
+    var held = Held(value: target)
     var fact = held.type_fact()
     var chosen = choose_routine(facts: fact.handle.make_routines(), name: name, args: args)
     if chosen.problem == "NO_SUCH"
@@ -299,7 +294,7 @@ routine call(info: RoutineInfo, args: Dict[Text, Unknown]) -> Unknown
     var problem = listed_argument_problem(facts: info.owner.make_routines(), index: info.index, args: args)
     if problem != ""
         throw ArgumentError(routine_name: info.full_name, problem: problem)
-    return info.owner.do_invoke(unknown_nothing(), info.index, args)
+    return info.owner.do_invoke(Held(value: unknown_nothing()), info.index, args)
 
 ### Makes a value of a type by one of its creators, chosen by the arguments' names and types. Every record and
 ### entity has the creator that takes one argument per member variable.

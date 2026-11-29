@@ -1,0 +1,17 @@
+slime 2
+true
+number 5
+false
+goblin 7
+false
+something else: text
+false
+something else: GREEN
+false
+the same goblin: 8
+not a slime
+true
+false
+2
+kept as Unknown: Bat(wings: 3) bat=true
+end

@@ -72,7 +72,7 @@ secret record TypeHandle
     ### The reached member routines and common routines (or the modules' routines).
     secret make_routines: Callable[(), ME::System.List[RoutineFact]]
     ### Calls the routine at an index of `make_routines()`, on a target for a member routine.
-    secret do_invoke: Callable[(Unknown, U64, Roamed[ME::System.Dict[Text, Unknown]]), Unknown]
+    secret do_invoke: Callable[(Held, U64, Roamed[ME::System.Dict[Text, Unknown]]), Unknown]
     ### The creators.
     secret make_creators: Callable[(), ME::System.List[RoutineFact]]
     ### Calls the creator at an index of `make_creators()`.
@@ -220,7 +220,7 @@ secret routine reflected_routines[T]() -> ME::System.List[RoutineFact]
 ### :param index: The position in `reflected_routines[T]()`.
 ### :param args: The arguments of the call, by parameter name.
 ### :returns: What the routine gave back (an `Unknown` keeping none for no result).
-secret routine reflected_invoke[T](target: Unknown, index: U64, args: Roamed[ME::System.Dict[Text, Unknown]]) -> Unknown
+secret routine reflected_invoke[T](target: Held, index: U64, args: Roamed[ME::System.Dict[Text, Unknown]]) -> Unknown
     return unknown_nothing()
 
 ### The reached creators of `T`. The builder writes this body.
@@ -267,8 +267,8 @@ secret routine unknown_argument[P](args: Roamed[ME::System.Dict[Text, Unknown]],
     when try args[name]
         is None => throw ArgumentError(routine_name: routine_name, problem: f"the argument '{name}' is missing")
         else as supplied =>
-            when try supplied.kept_as[P]()
-                is None => throw ArgumentError(routine_name: routine_name, problem: f"the argument '{name}' takes {P.type_name()}, and the value given is {supplied.type_fact().name}")
+            when try supplied.to[P]()
+                is None => throw ArgumentError(routine_name: routine_name, problem: f"the argument '{name}' takes {P.type_name()}, and the value given is {Held(value: supplied).type_fact().name}")
                 else as value => return value
 
 ### Whether the call gives an argument of that name.
@@ -285,13 +285,23 @@ secret routine has_argument(args: Roamed[ME::System.Dict[Text, Unknown]], name: 
 ### :returns: The `Unknown` keeping the entity.
 secret routine entity_unknown[E](value: E) -> Unknown
 needs EntityType E
-    return Unknown(from: Roamed[E](from: steal value))
+    var kept: Unknown = Roamed[E](from: steal value)
+    return kept
+
+### A value of any type kept in an `Unknown`: what the builder writes where it hands a value to ObjectHacker.
+### :param value: The value.
+### :returns: The `Unknown` keeping it.
+secret routine as_unknown(value: T) -> Unknown
+needs AnyType T
+    var kept: Unknown = value
+    return kept
 
 ### What a routine that returns nothing gives back through `call`: an `Unknown` keeping `none`.
 ### :returns: The `Unknown` keeping none.
 secret routine unknown_nothing() -> Unknown
     var empty: Bool? = none
-    return Unknown(from: empty)
+    var kept: Unknown = empty
+    return kept
 
 # ============================================================================
 # Choosing a routine
@@ -310,7 +320,7 @@ secret routine arguments_fit(fact: RoutineFact, args: Roamed[ME::System.Dict[Tex
                 if not parameter.has_default
                     return false
             else as supplied =>
-                if supplied.kind().type_id != parameter.type_id
+                if Held(value: supplied).kind().type_id != parameter.type_id
                     return false
                 matched = matched + 1
     var named_count: U64 = 0
@@ -329,8 +339,8 @@ secret routine argument_problem(fact: RoutineFact, args: Roamed[ME::System.Dict[
                 if not parameter.has_default
                     return f"the argument '{parameter.name}' is missing"
             else as supplied =>
-                if supplied.kind().type_id != parameter.type_id
-                    return f"the argument '{parameter.name}' takes {parameter.make_fact().name}, and the value given is {supplied.type_fact().name}"
+                if Held(value: supplied).kind().type_id != parameter.type_id
+                    return f"the argument '{parameter.name}' takes {parameter.make_fact().name}, and the value given is {Held(value: supplied).type_fact().name}"
     for name in args.keys()
         var known = false
         for parameter in fact.parameters

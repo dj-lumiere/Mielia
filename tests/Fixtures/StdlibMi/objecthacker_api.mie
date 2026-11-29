@@ -59,7 +59,8 @@ routine start()
     when check poke(target: p, memvar: "x", value: y)
         is PokeKindError as e => show(f"poke record: {e.crash_message()}")
         else => show("poke record: done")
-    when check poked(target: Unknown(from: hero), memvar: "hp", value: y)
+    var kept_hero: Unknown = hero
+    when check poked(target: kept_hero, memvar: "hp", value: y)
         is PokeKindError as e => show(f"poked entity: {e.crash_message()}")
         else => show("poked entity: done")
 

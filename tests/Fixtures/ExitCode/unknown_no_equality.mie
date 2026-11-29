@@ -7,8 +7,8 @@ record Action
     run: Callable[(), Int]
 
 routine start()
-    var a = Unknown(from: Action(run: () => 1))
-    var b = Unknown(from: Action(run: () => 2))
+    var a: Unknown = Action(run: () => 1)
+    var b: Unknown = Action(run: () => 2)
     show("comparing")
     show(a == b)
     show("not reached")

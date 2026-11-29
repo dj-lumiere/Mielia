@@ -28,7 +28,7 @@ internal static class AnnotationSynthesisPass
     /// <summary>ObjectHacker's helpers the written bodies call, which a program cannot name itself.</summary>
     private static readonly HashSet<string> HelperNames =
     [
-        "new_invocation", "annotated_routine", "annotated_member", "annotated_type", "unknown_nothing",
+        "new_invocation", "annotated_routine", "annotated_member", "annotated_type", "unknown_nothing", "as_unknown",
         "type_fact_maker"
     ];
 
@@ -291,7 +291,7 @@ internal static class AnnotationSynthesisPass
         string values = routine.Parameters.Count == 0
             ? "List[Unknown]()"
             : "[" + string.Join(separator: ", ",
-                values: routine.Parameters.Select(selector: p => $"Unknown(from: {p.Name})")) + "]";
+                values: routine.Parameters.Select(selector: p => $"as_unknown(value: {p.Name})")) + "]";
         bool returns = routine.ReturnType is { Name: not ("None" or "Blank") };
 
         // The body, under a name of its own and with no annotation.
@@ -306,7 +306,7 @@ internal static class AnnotationSynthesisPass
         };
 
         string unknownSource = returns
-            ? $"    return Unknown(from: {receiver}{bodyName}({arguments}))\n"
+            ? $"    return as_unknown(value: {receiver}{bodyName}({arguments}))\n"
             : $"    {receiver}{bodyName}({arguments})\n    return unknown_nothing()\n";
         RoutineDeclaration unknown = Renamed(routine: routine, bare: unknownName) with
         {

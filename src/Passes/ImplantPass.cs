@@ -11,7 +11,7 @@ namespace Mielia.Passes;
 /// <list type="bullet">
 /// <item><c>implant(target: hero, replacing: Hero.attack, with: f)</c> becomes
 /// <c>var objecthacker_implant: Callable[(Hero, S64), S64] = f</c> (so a replacement of another signature is a build
-/// error there) and <c>add_implant(key: ..., routine_key: "Hero.attack(power:)", replacement: Unknown(from: ...))</c>;</item>
+/// error there) and <c>add_implant(key: ..., routine_key: "Hero.attack(power:)", replacement: as_unknown(value: ...))</c>;</item>
 /// <item><c>remove_implant(target: hero, replacing: Hero.attack)</c> becomes <c>drop_implant(...)</c>;</item>
 /// <item>every member routine of an entity starts with a test: when the object has a replacement for it (one look at
 /// the registry under its lock, <c>implant_for</c>), the replacement runs instead, given the object and the arguments.
@@ -31,7 +31,7 @@ internal static class ImplantPass
     /// <summary>ObjectHacker's routines the written statements call, which a program cannot name itself.</summary>
     private static readonly HashSet<string> HelperNames =
     [
-        "hooks_on", "own_hook_key", "hook_key", "implant_for", "add_implant", "drop_implant", "kept_as"
+        "hooks_on", "own_hook_key", "hook_key", "implant_for", "add_implant", "drop_implant", "as_unknown"
     ];
 
     internal static bool Run(List<(Program Program, string FilePath)> files,
@@ -200,7 +200,7 @@ internal static class ImplantPass
             "            is None => nothing\n" +
             "            else as objecthacker_found =>\n" +
             "                var objecthacker_self = me\n" +
-            $"                var objecthacker_replacement = objecthacker_found.kept_as[{TypePlaceholder}]()\n" +
+            $"                var objecthacker_replacement = objecthacker_found.to[{TypePlaceholder}]()\n" +
             (Returns(routine: routine) ? $"                return {call}\n" : $"                {call}\n                return\n");
         if (Parse(source: source, filePath: filePath, line: routine.Location.Line) is not BlockStatement block)
         {
@@ -248,7 +248,7 @@ internal static class ImplantPass
 
                 string source =
                     $"    var objecthacker_implant: {TypePlaceholder} = {ValuePlaceholder}\n" +
-                    $"    add_implant(key: hook_key(target: {TargetPlaceholder}), target: Unknown(from: {TargetPlaceholder}), routine_key: {Quote(text: KeyOf(routine: found))}, replacement: Unknown(from: objecthacker_implant))\n";
+                    $"    add_implant(key: hook_key(target: {TargetPlaceholder}), target: as_unknown(value: {TargetPlaceholder}), routine_key: {Quote(text: KeyOf(routine: found))}, replacement: as_unknown(value: objecthacker_implant))\n";
                 if (Parse(source: source, filePath: filePath, line: s.Location.Line) is not BlockStatement block)
                 {
                     return s;

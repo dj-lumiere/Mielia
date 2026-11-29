@@ -1,0 +1,68 @@
+module Tests/StdlibMi/UnknownValuesApi
+
+# A place written `Unknown` keeps a value of any type, put in as it is. `when`, `is` and `to` ask what it is, it shows
+# itself as the value, and it compares and hashes as the value. A value of a protocol is kept as itself.
+
+protocol Enemy
+    routine Me.hp() -> Int
+
+entity Goblin
+    n: Int
+
+record Slime
+    n: Int
+
+record Bat obeys Enemy
+    wings: Int
+
+routine Bat.hp() -> Int
+    return me.wings
+
+choice Color
+    RED
+    GREEN
+
+routine describe(u: Unknown)
+    when u
+        is Slime as s => show(f"slime {s.n}")
+        is Goblin as g => show(f"goblin {g.n}")
+        is Int as i => show(f"number {i}")
+        else => show(f"something else: {u}")
+    return
+
+routine start()
+    var xs = List[Unknown]()
+    xs.add_last(value: Slime(n: 2))
+    xs.add_last(value: 5)
+    var g = Goblin(n: 7)
+    xs.add_last(value: g)
+    xs.add_last(value: "text")
+    xs.add_last(value: Color.GREEN)
+    for x in xs
+        describe(u: x)
+        show(x.is[Slime]())
+
+    g.n = 8
+    when try xs[2].to[Goblin]()
+        is None => show("no goblin")
+        else as same => show(f"the same goblin: {same.n}")
+    when try xs[1].to[Slime]()
+        is None => show("not a slime")
+        else as s => show(f"slime {s.n}")
+
+    var a: Unknown = 5
+    var b = a
+    var c: Unknown = "5"
+    show(a == b)
+    show(a == c)
+    var seen = Set[Unknown]()
+    seen.add(a)
+    seen.add(b)
+    seen.add(c)
+    show(seen.count())
+
+    var e: Enemy = Bat(wings: 3)
+    var kept: Unknown = e
+    show(f"kept as Unknown: {kept} bat={kept.is[Bat]()}")
+    show("end")
+    return

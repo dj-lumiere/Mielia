@@ -2,8 +2,8 @@ module Tests/StdlibMi/ObjectHackerUnknownApi
 
 import IO/Console
 import ObjectHacker
-# Unknown keeps one value of any type: a record as a copy, an entity as one more name for it. `is[T]()` asks for
-# the type, `try to[T]()` takes the value out, and the ObjectHacker verbs work on what it keeps.
+# Unknown keeps one value of any type: a record as a copy, an entity as one more name for it. A value goes in as it
+# is. `is[T]()` asks for the type, `try to[T]()` takes the value out, and the ObjectHacker verbs work on what it keeps.
 record Point
     x: S64
     y: S64
@@ -17,8 +17,11 @@ choice Color
     GREEN
 
 routine start()
-    var values: List[Unknown] = [Unknown(from: 5), Unknown(from: "five"), Unknown(from: Point(x: 1, y: 2)),
-        Unknown(from: Color.GREEN)]
+    var values = List[Unknown]()
+    values.add_last(value: 5)
+    values.add_last(value: "five")
+    values.add_last(value: Point(x: 1, y: 2))
+    values.add_last(value: Color.GREEN)
     for v in values
         show(f"{type_name(of: v)}: {v} integer={v.is[Int]()} text={v.is[Text]()}")
 
@@ -36,34 +39,42 @@ routine start()
     show(f"poked through Unknown: {moved}, kept: {point}")
 
     var hero = Hero(name: "Ada", hp: 3)
-    var held = Unknown(from: hero)
+    var held: Unknown = hero
     var hp: S64 = 40
     poke(target: held, memvar: "hp", value: hp)
     show(f"hero.hp after poke through Unknown: {hero.hp}")
     when try held.to[Hero]()
         is None => show("to Hero: absent")
         else as h => show(f"to Hero: same entity={h === hero}")
-    show(f"type_info: {held.type_info().name} {held.type_info().kind}")
+    show(f"type_info: {type_info(of: held).name} {type_info(of: held).kind}")
 
     var copies = List[Unknown]()
     var i = 0
     until i >= 100
-        var kept = Unknown(from: f"item {i}")
-        var again = Unknown(from: kept)
+        var kept: Unknown = f"item {i}"
+        var again = kept
         copies.add_last(value: again)
         i = i + 1
     show(f"copies: {copies.count()} last: {copies[99]}")
 
-    show(f"5 == 5: {Unknown(from: 5) == Unknown(from: 5)}, 5 == 6: {Unknown(from: 5) == Unknown(from: 6)}")
-    show(f"5 == \"5\": {Unknown(from: 5) == Unknown(from: "5")}")
-    show(f"points: {Unknown(from: Point(x: 1, y: 2)) == Unknown(from: Point(x: 1, y: 2))}")
+    var five: Unknown = 5
+    var other_five: Unknown = 5
+    var six: Unknown = 6
+    var text_five: Unknown = "5"
+    show(f"5 == 5: {five == other_five}, 5 == 6: {five == six}")
+    show(f"5 == \"5\": {five == text_five}")
+    var p1: Unknown = Point(x: 1, y: 2)
+    var p2: Unknown = Point(x: 1, y: 2)
+    show(f"points: {p1 == p2}")
     var seen = Set[Unknown]()
-    seen.add(Unknown(from: "a"))
-    seen.add(Unknown(from: "a"))
-    seen.add(Unknown(from: 1))
+    seen.add("a")
+    seen.add("a")
+    seen.add(1)
     show(f"distinct: {seen.count()}")
     var names = Dict[Unknown, Text]()
-    names[Unknown(from: Point(x: 0, y: 0))] = "origin"
-    show(f"by key: {names[Unknown(from: Point(x: 0, y: 0))]}")
+    var origin: Unknown = Point(x: 0, y: 0)
+    names[origin] = "origin"
+    var again_origin: Unknown = Point(x: 0, y: 0)
+    show(f"by key: {names[again_origin]}")
 
     show("DONE")

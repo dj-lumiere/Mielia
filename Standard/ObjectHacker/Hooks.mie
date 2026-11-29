@@ -37,7 +37,8 @@ secret routine hook_registry() -> HookRegistry
     when stored_registry()
         is None =>
             var made = HookRegistry(tables: Dict[U64, HookTable](), next_id: 1, hooked: 0)
-            store_registry(registry: Unknown(from: made))
+            var kept: Unknown = made
+            store_registry(registry: kept)
             return made
         else as kept => return kept.to[HookRegistry]()
 
@@ -213,7 +214,7 @@ secret routine hooks_before_held(key: U64, memvar: Text)
             when try kept.to[HookRegistry]().tables[key]
                 is None => return
                 else as table =>
-                    when table.target.peek_memvar(memvar: memvar)
+                    when Held(value: table.target).peek_memvar(memvar: memvar)
                         is None => return
                         else as old =>
                             var flow = hook_flow_id()
@@ -264,7 +265,7 @@ secret routine change_to_run(key: U64, memvar: Text, values: List[Unknown]) -> L
                     var old = olds.remove_last()
                     if olds.count() == 0
                         table.pending.remove(key: flow)
-                    when table.target.peek_memvar(memvar: memvar)
+                    when Held(value: table.target).peek_memvar(memvar: memvar)
                         is None => return running
                         else as now =>
                             values.add_last(value: old)

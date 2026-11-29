@@ -31,8 +31,11 @@ secret routine hook_flow_id() -> U64
 ### arithmetic from now on. Called before the value is stored, while only the storing thread has it.
 ### :param value: The value.
 secret routine share_across_threads(value: Unknown)
-    danger
-        C::ingrid_roam_promote(header: value.cell.controller_address())
+    var held = Held(value: value)
+    if held.is_entity()
+        danger
+            # The kept handle's bits are its entity's controller.
+            C::ingrid_roam_promote(header: Hijacked[Addr](held.data()).peek())
     return
 
 ### The object's replacement for a member routine, or none: the test the builder writes at the top of every member
@@ -85,16 +88,20 @@ secret routine stored_registry() -> Unknown?
         var address = C::ingrid_hooks_registry()
         if address.is_hollow()
             return none
-        C::ingrid_roam_hold(header: address)
-        return Unknown(cell: roamed_from_addr[UnknownCell](addr: address))
+        # One more holder of the registry: the cell keeps its own.
+        var kept: Unknown = Hijacked[Dispatched[Unknown]](from: address).peek().share()
+        return kept
 
-### Keeps the registry of the program's hooks for the rest of the run.
+### Keeps the registry of the program's hooks for the rest of the run, in a cell of its own that every thread reads.
 ### :param registry: An `Unknown` keeping the registry.
 secret routine store_registry(registry: Unknown)
+    var held: Unknown = registry
+    share_across_threads(value: held)
     danger
-        var address = registry.cell.controller_address()
-        C::ingrid_roam_hold(header: address)
-        C::ingrid_hooks_set_registry(registry: address)
+        var cell = Hijacked[Dispatched[Unknown]](from: allocate_dynamic(size: Dispatched[Unknown].data_size()))
+        # `poke` stores a copy of its own.
+        cell.poke(held)
+        C::ingrid_hooks_set_registry(registry: cell.get_address())
     return
 
 ### What the builder writes before a member variable of a value changes: nothing for a value that is not an entity.
@@ -135,7 +142,7 @@ needs EntityType T
 ### :returns: The hook's id, for `remove_hook`.
 routine when_changed(target: Roamed[E], handler: Callable[(Text, Unknown, Unknown), None]) -> U64
 needs EntityType E
-    return add_change_hook(key: hook_key(target: target), target: Unknown(from: target), handler: handler)
+    return add_change_hook(key: hook_key(target: target), target: target, handler: handler)
 
 ### Removes a hook `when_changed` added to `target`.
 ### :param target: The entity.
