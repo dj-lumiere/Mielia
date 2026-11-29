@@ -1,0 +1,10 @@
+a number 5
+a point 3
+something else
+a hero with 1
+a number 7
+a hero with 1
+twice: 42 14 0
+hp: 21
+as_int: none
+DONE

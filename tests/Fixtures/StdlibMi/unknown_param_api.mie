@@ -1,0 +1,51 @@
+module Tests/StdlibMi/UnknownParamApi
+
+import IO/Console
+
+# A parameter written `Unknown` takes a value of any type. `is`, `to` and `when ... is T` ask what it is: decided for
+# each type the routine is called with, and asked at run time for a value kept as an `Unknown`.
+record Pt
+    x: Int
+
+entity Hero
+    hp: Int
+
+routine describe(x: Unknown) -> Text
+    when x
+        is Int as n => return f"a number {n}"
+        is Pt as q => return f"a point {q.x}"
+        is Hero as h => return f"a hero with {h.hp}"
+        else => return "something else"
+
+routine twice(x: Unknown) -> Int
+    if x.is[Int]()
+        return x.to[Int]() * 2
+    return 0
+
+routine heal(x: Unknown)
+    if x.is[Hero]()
+        var h = x.to[Hero]()
+        h.hp += 10
+
+routine start()
+    show(describe(x: 5))
+    show(describe(x: Pt(x: 3)))
+    show(describe(x: "hi"))
+    var hero = Hero(hp: 1)
+    show(describe(x: hero))
+    var u: Unknown = 7
+    show(describe(x: u))
+    var kept: Unknown = hero
+    show(describe(x: kept))
+    show(f"twice: {twice(x: 21)} {twice(x: u)} {twice(x: Pt(x: 1))}")
+    heal(x: hero)
+    heal(x: kept)
+    heal(x: 3)
+    show(f"hp: {hero.hp}")
+    when try as_int(x: "no")
+        is None => show("as_int: none")
+        else as v => show(f"as_int: {v}")
+    show("DONE")
+
+routine as_int(x: Unknown) -> Int
+    return x.to[Int]()

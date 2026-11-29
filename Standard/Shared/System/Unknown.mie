@@ -46,3 +46,18 @@ crashable StoredOperationError
 ### :returns: The message.
 @rv("StoredOperationError.crash_message")
 routine StoredOperationError.crash_message() -> Text
+
+### Whether this value is a `U`: what `x.is[U]()` on a value of a type parameter calls (`routine describe(x: Unknown)`).
+### :returns: True when the value's type is `U`.
+@rv("T.unknown_is")
+secret routine T.unknown_is[U]() -> Bool
+needs AnyType T
+needs AnyType U
+
+### This value as a `U`: what `x.to[U]()` on a value of a type parameter calls.
+### :returns: The value: a copy of a record, or the same entity.
+### :throws: {StoredTypeError} if the value is not a `U`.
+@rv("T.unknown_to")
+secret routine T.unknown_to[U]() -> U
+needs AnyType T
+needs AnyType U
