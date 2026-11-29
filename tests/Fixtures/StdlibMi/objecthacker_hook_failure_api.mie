@@ -1,0 +1,32 @@
+module Tests/StdlibMi/ObjectHackerHookFailureApi
+
+import IO/Console
+import ObjectHacker
+# A hook runs inside the change that called it, so a failure in the hook passes to whoever made the change, and
+# `try` or `check` there receives it.
+entity Hero
+    hp: S64
+
+routine Hero.hit(power: S64) -> S64
+    me.hp = me.hp - power
+    return me.hp
+
+routine refuse(memvar: Text, hp: S64)
+    if hp < 0
+        throw StoredTypeError(asked: memvar)
+
+routine start()
+    var hero = Hero(hp: 10)
+    var hook = when_changed(target: hero, handler: (memvar: Text, old: Unknown, now: Unknown) => refuse(memvar: memvar, hp: now.to[S64]()))
+    when try hero.hit(power: 2)
+        is None => show("first hit: received")
+        else as v => show(f"first hit: hp {v}")
+    when try hero.hit(power: 20)
+        is None => show("second hit: received")
+        else as v => show(f"second hit: hp {v}")
+    when check hero.hit(power: 1)
+        is S64 as v => show(f"third hit: hp {v}")
+        is Crashables as e => show(f"third hit: {e.crash_message()}")
+    show(f"hp now: {hero.hp}")
+    remove_hook(target: hero, hook: hook)
+    show("DONE")

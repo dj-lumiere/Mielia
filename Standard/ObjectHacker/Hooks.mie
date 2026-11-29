@@ -184,7 +184,10 @@ secret routine has_implant_held(key: U64, routine_key: Text) -> Bool
     when stored_registry()
         is None => return false
         else as kept =>
-            when try kept.to[HookRegistry]().tables[key]
+            var registry = kept.to[HookRegistry]()
+            if registry.tables.lacks_key(key)
+                return false
+            when try registry.tables[key]
                 is None => return false
                 else as table => return table.implants.has_key(key: routine_key)
 
@@ -211,7 +214,12 @@ secret routine hooks_before_held(key: U64, memvar: Text)
     when stored_registry()
         is None => return
         else as kept =>
-            when try kept.to[HookRegistry]().tables[key]
+            # Asked first: a change of an object with no hooks is the common case, and a lookup that fails costs a
+            # failure with its trace.
+            var registry = kept.to[HookRegistry]()
+            if registry.tables.lacks_key(key)
+                return
+            when try registry.tables[key]
                 is None => return
                 else as table =>
                     when Held(value: table.target).peek_memvar(memvar: memvar)
@@ -252,7 +260,10 @@ secret routine change_to_run(key: U64, memvar: Text, values: List[Unknown]) -> L
     when stored_registry()
         is None => return running
         else as kept =>
-            when try kept.to[HookRegistry]().tables[key]
+            var registry = kept.to[HookRegistry]()
+            if registry.tables.lacks_key(key)
+                return running
+            when try registry.tables[key]
                 is None => return running
                 else as table =>
                     var flow = hook_flow_id()

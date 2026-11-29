@@ -1,0 +1,5 @@
+first hit: hp 8
+second hit: received
+third hit: The stored value's type isn't 'hp'.
+hp now: -13
+DONE
