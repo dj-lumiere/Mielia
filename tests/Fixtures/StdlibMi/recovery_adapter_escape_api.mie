@@ -1,0 +1,30 @@
+module Tests/StdlibMi/RecoveryAdapterEscapeApi
+
+# A routine called under `try` or `check` returns an adapter over a list it made. The adapter keeps that list, so
+# it can be walked after the routine has returned, as when the routine is called without `try`.
+import EmitterTools
+
+routine fresh(d: Int) -> WhereEmittable[Int, List[Int]]
+    var w = [40, 90, 20].where(predicate: v => v // d > 30)
+    return w
+
+routine chained(d: Int) -> SelectEmittable[Int, Int, WhereEmittable[Int, List[Int]]]
+    var s = [40, 90, 20].where(predicate: v => v // d > 30).select(transform: v => v + 1)
+    return s
+
+routine start()
+    when try fresh(d: 1)
+        is None => show("absent")
+        else as w =>
+            var noise = [100, 200, 300, 400]
+            show(f"try: {w.to[List]()} {noise.count()}")
+    when check chained(d: 1)
+        is Crashables as e => show(f"failed: {e.crash_title()}")
+        else as s =>
+            var noise = [100, 200, 300, 400]
+            show(f"check: {s.to[List]()} {noise.count()}")
+    # The lambda runs when the adapter is walked, so the failure comes from `to[List]()`.
+    when try fresh(d: 0)
+        is None => show("absent")
+        else as w => show(f"walked: {try w.to[List]()}")
+    return

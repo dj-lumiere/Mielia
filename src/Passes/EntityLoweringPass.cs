@@ -407,15 +407,15 @@ internal sealed class EntityLoweringPass
         switch (stmt)
         {
             // The adapter a recovery variant takes out of the carrier a recovered call gave (`var it =
-            // __anv_prop_1.value`) keeps the collection the call was made over, when it is a shared handle. One the
-            // library gives as the entity itself is used up in the routine, while the hidden variable holds the
-            // collection.
+            // __anv_prop_1.value`) keeps the collection the call was made over. One the library gives as the entity
+            // itself is put in a handle when the declaration is lowered, so the keep goes through that handle.
             case DeclarationStatement { Declaration: VariableDeclaration { Initializer: { } unwrap } taken }
-                when IsRoamedType(t: unwrap.ResolvedType) && CarrierRead(expr: unwrap) is { } carrierName &&
+                when CarriedAdapterHandle(unwrap: unwrap) is { } takenHandle &&
+                     CarrierRead(expr: unwrap) is { } carrierName &&
                      _carrierSources.TryGetValue(key: carrierName, value: out Expression? carriedSource) &&
                      KeepCall(adapter: new IdentifierExpression(Name: taken.Name, Location: stmt.Location)
                      {
-                         ResolvedType = unwrap.ResolvedType
+                         ResolvedType = takenHandle
                      }, source: carriedSource) is { } carriedKeep:
                 return [stmt, carriedKeep];
             case DeclarationStatement { Declaration: VariableDeclaration { Initializer: { } init } vd } ds:
@@ -475,18 +475,36 @@ internal sealed class EntityLoweringPass
         return [.. keeper.Before, rewritten, .. keeper.After];
     }
 
+    /// <summary>The handle type of the adapter <paramref name="unwrap"/> takes out of a recovery carrier: its own type
+    /// when it is a handle already, the handle it is put in when the library gave the entity itself, or null.</summary>
+    private TypeSymbol? CarriedAdapterHandle(Expression unwrap)
+    {
+        if (IsRoamedType(t: unwrap.ResolvedType))
+        {
+            return unwrap.ResolvedType;
+        }
+
+        return unwrap.ResolvedType is EntityTypeSymbol entity && PointsAtSource(type: entity) &&
+               HeldThroughHandle(entity: entity)
+            ? _registry.GetOrCreateWrapperType(wrapperName: RuntimeContract.Roamed, innerType: entity, isReadOnly: false)
+            : null;
+    }
+
     /// <summary>The collections the adapters held in recovery carriers were made over, by the carrier's variable
     /// (see <see cref="AdapterKeeper"/>).</summary>
     private readonly Dictionary<string, Expression> _carrierSources = new(comparer: StringComparer.Ordinal);
 
-    /// <summary>The variable whose carried value <paramref name="expr"/> reads (<c>__anv_prop_1.value</c>, also
-    /// stolen or shared), or null.</summary>
+    /// <summary>The variable whose carried value <paramref name="expr"/> reads (<c>__anv_prop_1.value</c> or the name a
+    /// check carrier's success arm binds, also stolen or shared), or null.</summary>
     private static string? CarrierRead(Expression expr)
     {
         return expr switch
         {
             MemberExpression { Object: IdentifierExpression carrier, MemberName: RuntimeContract.Carrier.ValueField } =>
                 carrier.Name,
+            // The name a check carrier's success arm binds (`else as __rc_ok_1`), which reads its payload.
+            IdentifierExpression arm when arm.Name.StartsWith(value: "__rc_ok_", comparisonType: StringComparison.Ordinal) =>
+                arm.Name,
             StealExpression { Operand: var operand } => CarrierRead(expr: operand),
             CallExpression { Callee: MemberExpression { Object: var shared, MemberName: RuntimeContract.Duplication.Share } } =>
                 CarrierRead(expr: shared),
@@ -785,10 +803,11 @@ internal sealed class EntityLoweringPass
             lowered = WrapInRoam(inner: lowered, entity: element);
         }
 
-        // A recovery variant of a routine of Mielia's library takes the entity a Revare routine gave out of its
-        // carrier (`var x = steal __anv_prop_1.value`): the call was made bare, so the value is moved into a handle
-        // here, as the call's result is where the call stands alone.
-        if (vd.Name.StartsWith(value: "__anv_", comparisonType: StringComparison.Ordinal) &&
+        // A recovery variant takes the entity a Revare routine gave out of its carrier (`var x = steal
+        // __anv_prop_1.value`): the call was made bare, so the value is moved into a handle here, as the call's result
+        // is where the call stands alone. A program's routine does this for every name (an adapter it returns is held
+        // through a handle like any other), while the library's own code keeps what it names bare.
+        if ((!_inLibraryRoutine || vd.Name.StartsWith(value: "__anv_", comparisonType: StringComparison.Ordinal)) &&
             CarriedEntityToWrap(expr: lowered) is { } carriedEntity)
         {
             lowered = WrapInRoam(inner: lowered, entity: carriedEntity);
@@ -944,6 +963,12 @@ internal sealed class EntityLoweringPass
                 _bareEntityCarriers.TryGetValue(key: carrierSubject.Name, value: out Expression? carrierCall))
             {
                 _bareEntityArms[key: bound] = carrierCall;
+            }
+
+            if (bound != null && cl.Pattern is ElsePattern && whenStmt.Expression is IdentifierExpression armCarrier &&
+                _carrierSources.TryGetValue(key: armCarrier.Name, value: out Expression? armSource))
+            {
+                _carrierSources[key: bound] = armSource;
             }
 
             bool added = bound != null && _borrowNames.Add(item: bound);
