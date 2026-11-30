@@ -1,0 +1,41 @@
+module Tests/StdlibMi/NamedPredicateApi
+
+# A routine of the program given where a stdlib routine only looks at the elements (where, sort_by) is called with
+# each element, also through a local that holds the routine.
+
+import EmitterTools
+
+record Countdown obeys Emittable[Int]
+    start: Int
+
+entity CountdownWalk obeys Emitter[Int]
+    next: Int
+
+routine Countdown.emitter() -> CountdownWalk
+    return CountdownWalk(next: me.start)
+
+routine CountdownWalk.emit() -> Int
+    if me.next < 0
+        throw AbsentValueError()
+    var n = me.next
+    me.next -= 1
+    return n
+
+entity Box
+    v: Int
+
+routine is_odd(n: Int) -> Bool
+    return n % 2 == 1
+
+routine smaller(a: Box, b: Box) -> Bool
+    return a.v < b.v
+
+routine start()
+    show([1, 2, 3].where(predicate: is_odd).to[List]())
+    show(Countdown(start: 5).where(predicate: is_odd).to[List]())
+    var boxes = [Box(v: 3), Box(v: 1)]
+    boxes.sort_by(compare: smaller)
+    show(boxes[0].v)
+    var odd = is_odd
+    show([7, 8, 9].where(predicate: odd).to[List]())
+    return
