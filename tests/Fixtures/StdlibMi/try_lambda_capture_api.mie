@@ -1,0 +1,21 @@
+module Tests/StdlibMi/TryLambdaCaptureApi
+
+# A lambda written right under try reads the variables around it and me.
+
+import EmitterTools
+
+record Scale
+    by: Int
+
+routine Scale.apply(xs: List[Int]) -> List[Int]?
+    return try xs.select(transform: v => v // me.by).to[List]()
+
+routine start()
+    var d = 10
+    var xs = [40, 90, 20]
+    show(try xs.select(transform: v => v // d).to[List]())
+    var zero = 0
+    show(try xs.select(transform: v => v // zero).to[List]())
+    show(Scale(by: 5).apply(xs))
+    show(Scale(by: 0).apply(xs))
+    return
