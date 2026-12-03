@@ -1,0 +1,37 @@
+module Tests/Format/Wrapping
+
+import IO/Console
+
+global TABLE: List[Int] = [
+    1000000001, 1000000002, 1000000003, 1000000004, 1000000005, 1000000006, 1000000007, 1000000008,
+    1000000009,
+]
+
+routine many_parameters(
+    first_parameter: Int,
+    second_parameter: Int,
+    third_parameter: Int,
+    fourth: Int,
+) -> Int
+    return first_parameter
+
+routine start()
+    var result = many_parameters(
+        first_parameter: 1,
+        second_parameter: 2,
+        third_parameter: 3,
+        fourth: 4,
+    )
+    if result > 100
+        and result < 200000
+        and result + result > 1000
+        and result - result < 50000
+        and result != 7
+        show("large")
+    var chained = f"{result}"
+        .trim_start()
+        .trim_end()
+        .replace(old: "a", new: "b")
+        .replace(old: "c", new: "d")
+    var kept = [3, 1, 2].where(predicate: x => x > 1).select(transform: x => x * 2).to[List]()
+    return

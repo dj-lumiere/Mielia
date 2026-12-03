@@ -1,0 +1,56 @@
+module Tests/Format/Control
+
+import IO/Console
+
+routine collatz_steps(start: Int) -> Int
+    until n <= 1 with n: Int = start, steps: Int = 0
+        var after = if n % 2 == 0 then n // 2 else 3 * n + 1
+        continue with n: after, steps: steps + 1
+    then
+        return steps
+
+routine classify(n: Int) -> Text
+    when n
+        == 0 => return "zero"
+        < 0 => return "negative"
+        == 4, 6, 9 => return "some"
+        else => return "positive"
+
+routine describe(v: Number) -> Text
+    when v
+        is S64 as n and n > 100 => return f"big {n}"
+        is Text as t =>
+            show(t)
+            return f"text {t}"
+        else => return "other"
+
+routine grid(h: Int, w: Int)
+    for y in 0 til h as rows
+        for x in 0 til w
+            if x == y
+                continue to rows
+            elseif x > y
+                break to rows
+            else
+                show(f"{x},{y}")
+    return
+
+routine start()
+    var n = 3
+    var label = when
+        n > 10 => "big"
+        n > 3 => "medium"
+        else => "small"
+    loop
+        n += 1
+        if not (n < 20)
+            break
+    for (i, word) in ["a", "b"].enumerate()
+        show(f"{i}: {word}")
+    var found = try parse(text: "x")
+    when check parse(text: "12")
+        is Int as v => show(v)
+        is Crashables as e => show(e)
+    if not (n == 0)
+        show(-n)
+    return

@@ -1,0 +1,51 @@
+module Tests/Format/Declarations
+
+import IO/Console
+
+global hits: Int = 0
+global greeting: Text = "hi"
+
+record Point
+    x: Int
+    y: Int
+
+entity Account
+    owner: Text
+    balance: Int
+    next: Account?
+
+choice Color
+    RED
+    GREEN
+    BLUE
+
+choice HttpStatus
+    OK: 200
+    NOT_FOUND: 404
+
+flags Permission
+    READ
+    WRITE
+
+variant Number
+    S64
+    Text
+    None
+
+crashable NopeError
+    what: Text
+
+routine NopeError.crash_message() -> Text
+    return f"nope: {me.what}"
+
+routine Account.deposit(amount: Int)
+    me.balance += amount
+    return
+
+routine Point.length_squared() -> Int
+    return me.x * me.x + me.y * me.y
+
+routine start()
+    var a = Account(owner: "Ada", balance: 100)
+    show(a.balance)
+    return

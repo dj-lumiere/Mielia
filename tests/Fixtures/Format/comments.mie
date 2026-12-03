@@ -1,0 +1,13 @@
+module Tests/Format/Comments
+import IO/Console
+###   Adds one to a number.
+routine bump(n: Int) -> Int
+        # the next number
+    return n + 1    # plain
+#no space after the hash
+routine start()
+    var x = bump(n: 1)  #  trailing
+
+
+    show(x)
+    return
