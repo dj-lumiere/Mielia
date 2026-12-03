@@ -1,0 +1,3 @@
+import Shapes.perimeter
+
+show(area(width: 2, height: 3))

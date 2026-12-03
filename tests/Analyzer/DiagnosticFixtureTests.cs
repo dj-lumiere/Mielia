@@ -93,6 +93,52 @@ public sealed class DiagnosticFixtureTests
         }
     }
 
+    /// <summary>An import that finds no module names a module of the same last name in another folder.</summary>
+    [Fact]
+    public void Check_ImportOfModuleInAnotherFolder_NamesIt()
+    {
+        string message = ModuleNotFoundMessage(entry: "main.mie", files: ("geo/Shapes.mie", "routine area() -> Int\n    return 1\n"));
+        Assert.Contains(expectedSubstring: "`import Geo/Shapes`", actualString: message);
+        Assert.DoesNotContain(expectedSubstring: "beside this one", actualString: message);
+    }
+
+    /// <summary>A file beside the importing one, both below the project folder, is named from the project folder, and
+    /// the message says so.</summary>
+    [Fact]
+    public void Check_ImportOfFileBesideImporterInAFolder_SaysThePathStartsAtTheProject()
+    {
+        string message = ModuleNotFoundMessage(entry: "src/main.mie", files: ("src/Shapes.mie", "routine area() -> Int\n    return 1\n"));
+        Assert.Contains(expectedSubstring: "`import Src/Shapes`", actualString: message);
+        Assert.Contains(expectedSubstring: "The path starts at the project folder even for a file beside this one.",
+            actualString: message);
+    }
+
+    /// <summary>Checks a program whose entry imports <c>Shapes</c>, which no file of the project folder is, and returns
+    /// the ME-S105 message.</summary>
+    private static string ModuleNotFoundMessage(string entry, (string Path, string Text) files)
+    {
+        string dir = Path.Combine(path1: Path.GetTempPath(), path2: "mie-diag-" + Guid.NewGuid().ToString(format: "N"));
+        try
+        {
+            foreach ((string rel, string text) in new[] { files, (entry, "import Shapes\n\nshow(area())\n") })
+            {
+                string path = Path.Combine(path1: dir, path2: rel);
+                Directory.CreateDirectory(path: Path.GetDirectoryName(path: path)!);
+                File.WriteAllText(path: path, contents: text);
+            }
+
+            List<Dictionary<string, object?>> diagnostics = Program.CheckDiagnostics(
+                entryFile: Path.Combine(path1: dir, path2: entry), projectRoot: dir, libraryRoots: null);
+            Dictionary<string, object?> found = Assert.Single(collection: diagnostics,
+                predicate: d => (string?)d[key: "code"] == "ME-S105");
+            return (string?)found[key: "message"] ?? "";
+        }
+        finally
+        {
+            Directory.Delete(path: dir, recursive: true);
+        }
+    }
+
     private static List<string> Codes(List<Dictionary<string, object?>> diagnostics)
     {
         return diagnostics.Select(selector: d => (string?)d[key: "code"] ?? "").ToList();

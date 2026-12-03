@@ -168,7 +168,7 @@ whole, and a routine is always reachable with its module in front (`Foo.qux(...)
 name and both work: `import Foo.bar as b` → `b` and `Foo.bar` (no bare `bar`), `import Foo as F` →
 `F.qux(...)` and `Foo.qux(...)` (no bare names of `Foo`). An import brings the module it names, never the modules under it
 (`import IO` doesn't bring `IO/Console`). A folder that holds modules but is no module itself (`import IO`) is
-ME-S105 listing the modules in it. A module the Mielia standard library doesn't have (`BuilderQuery`, `Simd`) is
+ME-S105 listing the modules in it. An import path starts at the project folder (the `config.toml` folder, else the entry file's), also for a file beside the importing one in a subfolder. A module found nowhere is ME-S105 naming that folder and any module of the same last name elsewhere (`import Shapes` → `import Geo/Shapes`, `import Console` → `import IO/Console`). A path may differ in letter case from the module (`import geo/Shapes` for the folder `geo`). An imported member the module doesn't declare (`import Shapes.perimter`) is ME-S115. A module the Mielia standard library doesn't have (`BuilderQuery`, `Simd`) is
 ME-S116 at the import ("'BuilderQuery' isn't a module of the Mielia standard library, so a Mielia file can't import
 it"). Always available without an import: `System` and every module under
 it (`System`: the basic types, `List`/`Dict`/`Set`, `Optional`, errors; `System/Numerics`: the number types,
