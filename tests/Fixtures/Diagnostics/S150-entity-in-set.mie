@@ -1,0 +1,6 @@
+entity Player
+    name: Text
+
+routine start()
+    var s = Set[Player]()
+    return

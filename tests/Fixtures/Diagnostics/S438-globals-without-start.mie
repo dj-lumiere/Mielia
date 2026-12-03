@@ -1,0 +1,5 @@
+global count: Int = 0
+
+routine bump()
+    count += 1
+    return

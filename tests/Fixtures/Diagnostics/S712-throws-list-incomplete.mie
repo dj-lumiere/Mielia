@@ -1,0 +1,12 @@
+crashable NopeError
+    code: Int
+
+routine NopeError.crash_message() -> Text
+    return "nope"
+
+@throws([AbsentValueError])
+routine fail()
+    throw NopeError(code: 1)
+
+routine start()
+    return

@@ -1,0 +1,4 @@
+routine start()
+    for i in 0 til 3 as rows
+        nothing
+    return

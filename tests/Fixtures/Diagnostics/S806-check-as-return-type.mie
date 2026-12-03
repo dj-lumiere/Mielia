@@ -1,0 +1,5 @@
+routine f() -> Check[Int]
+    return 1
+
+routine start()
+    return

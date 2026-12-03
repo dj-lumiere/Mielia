@@ -1,0 +1,5 @@
+routine start()
+    var xs: List[Int] = [1, 2]
+    if 1 in xs
+        nothing
+    return

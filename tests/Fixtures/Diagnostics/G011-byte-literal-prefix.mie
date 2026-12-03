@@ -1,0 +1,3 @@
+routine start()
+    var b: Bytes = b"abc"
+    return

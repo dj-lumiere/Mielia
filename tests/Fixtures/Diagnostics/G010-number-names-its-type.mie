@@ -1,0 +1,3 @@
+routine start()
+    var x: U8 = 5_u8
+    return

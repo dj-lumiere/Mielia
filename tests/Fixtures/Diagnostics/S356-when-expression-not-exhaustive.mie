@@ -1,0 +1,9 @@
+variant Number
+    Int
+    Text
+
+routine start()
+    var n: Number = "hi"
+    var t = when n
+        is Int => 1
+    return

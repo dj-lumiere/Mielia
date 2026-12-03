@@ -1,0 +1,4 @@
+routine start()
+    var x: Int
+    var y = x
+    return

@@ -1,0 +1,6 @@
+routine start()
+    var p = (1, 2)
+    when p
+        is (1, 2) => nothing
+        else => nothing
+    return

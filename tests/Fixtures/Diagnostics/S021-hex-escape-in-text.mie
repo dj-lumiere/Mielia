@@ -1,0 +1,3 @@
+routine start()
+    var t = "a\x41"
+    return

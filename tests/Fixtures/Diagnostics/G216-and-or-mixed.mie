@@ -1,0 +1,7 @@
+routine start()
+    var a = true
+    var b = false
+    var c = true
+    if a or b and c
+        nothing
+    return

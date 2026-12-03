@@ -1,0 +1,5 @@
+crashable NopeError
+    code: Int
+
+routine start()
+    return

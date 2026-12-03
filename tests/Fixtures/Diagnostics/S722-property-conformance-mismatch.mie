@@ -1,0 +1,12 @@
+protocol Sized
+    @property routine Me.size() -> Int
+
+record Bag
+obeys Sized
+    n: Int
+
+routine Bag.size() -> Int
+    return me.n
+
+routine start()
+    return

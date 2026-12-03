@@ -1,0 +1,5 @@
+routine count(items: RV::List[Int]) -> Int
+    return 1
+
+routine start()
+    return

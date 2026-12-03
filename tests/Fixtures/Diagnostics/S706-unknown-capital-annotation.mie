@@ -1,0 +1,6 @@
+@Mystery
+routine helper()
+    return
+
+routine start()
+    return

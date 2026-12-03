@@ -1,0 +1,7 @@
+flags Marks
+    A
+    B
+
+routine start()
+    var m: Marks = none
+    return

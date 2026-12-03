@@ -1,0 +1,6 @@
+routine area(width: Int, height: Int) -> Int
+    return width * height
+
+routine start()
+    var x = area(width: 3, 4)
+    return

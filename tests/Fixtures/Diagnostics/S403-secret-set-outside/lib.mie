@@ -1,0 +1,5 @@
+module Lib
+
+record Box
+    id: Int
+    secret hidden: Int

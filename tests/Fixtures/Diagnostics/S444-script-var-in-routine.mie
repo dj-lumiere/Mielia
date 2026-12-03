@@ -1,0 +1,7 @@
+var n = 5
+
+routine show_n()
+    var m = n
+    return
+
+show_n()

@@ -1,0 +1,4 @@
+routine start()
+    var x = 1
+    drop x
+    return

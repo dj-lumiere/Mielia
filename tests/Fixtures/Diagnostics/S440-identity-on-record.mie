@@ -1,0 +1,9 @@
+record P
+    x: Int
+
+routine start()
+    var a = P(x: 1)
+    var b = P(x: 1)
+    if a === b
+        nothing
+    return

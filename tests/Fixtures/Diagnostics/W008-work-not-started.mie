@@ -1,0 +1,6 @@
+routine compute() -> Int
+    return 1
+
+routine start()
+    compute.to[Work]()
+    return

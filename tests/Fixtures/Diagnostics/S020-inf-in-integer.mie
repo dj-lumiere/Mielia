@@ -1,0 +1,3 @@
+routine start()
+    var x: S32 = inf
+    return

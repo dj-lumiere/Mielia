@@ -1,0 +1,8 @@
+routine start()
+    var n = 1
+    var t = when n
+        == 1 =>
+            var a = 2
+            a += 1
+        else => 5
+    return

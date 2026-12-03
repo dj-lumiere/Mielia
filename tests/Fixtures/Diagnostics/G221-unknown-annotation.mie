@@ -1,0 +1,6 @@
+routine start()
+    return
+
+@foo
+routine helper()
+    return

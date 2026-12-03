@@ -1,0 +1,8 @@
+import IO/Console
+
+global base: Int = 3
+global items: List[Int] = [base]
+
+routine start()
+    show(items.count())
+    return

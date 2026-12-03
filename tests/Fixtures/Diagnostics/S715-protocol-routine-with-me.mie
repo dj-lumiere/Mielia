@@ -1,0 +1,14 @@
+protocol Mergeable
+    routine Me.merge(other: Me) -> Me
+
+record A
+    n: Int
+
+routine A.merge(other: A) -> A
+    return A(n: me.n + other.n)
+
+routine start()
+    var m: Mergeable = A(n: 1)
+    var k: Mergeable = A(n: 2)
+    var z = m.merge(other: k)
+    return

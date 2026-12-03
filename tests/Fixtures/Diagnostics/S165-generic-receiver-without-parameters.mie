@@ -1,0 +1,9 @@
+record Pair[TFirst, TSecond]
+    first: TFirst
+    second: TSecond
+
+routine Pair.swap()
+    return
+
+routine start()
+    return

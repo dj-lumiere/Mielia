@@ -1,0 +1,7 @@
+record P
+    x: Int
+
+routine start()
+    var p = P(x: 1)
+    p.nothing_here()
+    return

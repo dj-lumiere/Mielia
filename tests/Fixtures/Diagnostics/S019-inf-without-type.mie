@@ -1,0 +1,3 @@
+routine start()
+    var x = inf
+    return

@@ -1,0 +1,6 @@
+choice Code
+    OK: 200
+    BAD
+
+routine start()
+    return

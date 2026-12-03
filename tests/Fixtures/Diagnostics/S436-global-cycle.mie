@@ -1,0 +1,5 @@
+global a: Int = b
+global b: Int = a
+
+routine start()
+    return

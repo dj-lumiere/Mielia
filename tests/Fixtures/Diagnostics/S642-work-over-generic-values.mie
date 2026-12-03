@@ -1,0 +1,11 @@
+routine echo[T](v: T) -> T
+    return v
+
+routine run_it[T](v: T)
+    var w = echo.to[Work](v: v)
+    var r = w.start_now().retrieve()
+    return
+
+routine start()
+    run_it(v: 1)
+    return

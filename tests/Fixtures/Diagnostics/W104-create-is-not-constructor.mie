@@ -1,0 +1,8 @@
+record Box
+    n: Int
+
+routine Box.create(n: Int) -> Box
+    return Box(n: n)
+
+routine start()
+    return

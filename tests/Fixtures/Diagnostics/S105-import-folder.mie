@@ -1,0 +1,4 @@
+import IO
+
+routine start()
+    return

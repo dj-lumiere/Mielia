@@ -1,0 +1,6 @@
+module Helper
+
+routine twice(n: Int) -> Int
+    return n * 2
+
+var x = 1

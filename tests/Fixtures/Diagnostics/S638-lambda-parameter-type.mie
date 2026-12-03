@@ -1,0 +1,3 @@
+routine start()
+    var f = (x) => x
+    return

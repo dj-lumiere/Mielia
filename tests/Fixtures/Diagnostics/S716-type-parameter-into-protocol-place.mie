@@ -1,0 +1,10 @@
+protocol Greetable
+    routine Me.greet() -> Text
+
+routine keep[T](v: T)
+    var xs = List[Greetable]()
+    xs.add_last(v)
+    return
+
+routine start()
+    return

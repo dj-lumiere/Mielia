@@ -1,0 +1,3 @@
+routine start()
+    return
+    var x = 1

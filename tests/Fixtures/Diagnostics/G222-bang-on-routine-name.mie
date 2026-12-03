@@ -1,0 +1,5 @@
+routine parse!(n: Int) -> Int
+    return n
+
+routine start()
+    return

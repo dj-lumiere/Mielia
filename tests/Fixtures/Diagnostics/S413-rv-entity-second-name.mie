@@ -1,0 +1,4 @@
+routine start()
+    var a = RV::List[Int]()
+    var b = a
+    return

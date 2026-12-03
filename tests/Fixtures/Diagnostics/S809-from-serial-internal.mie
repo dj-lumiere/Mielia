@@ -1,0 +1,3 @@
+routine start()
+    var x = Int.from_serial(1)
+    return

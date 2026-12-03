@@ -1,0 +1,4 @@
+routine start()
+    until true
+        nothing
+    return

@@ -1,0 +1,12 @@
+record Rect
+    w: Int
+    h: Int
+
+@property
+routine Rect.area() -> Int
+    return me.w * me.h
+
+routine start()
+    var r = Rect(w: 1, h: 2)
+    var a = r.area()
+    return

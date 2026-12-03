@@ -1,0 +1,6 @@
+routine make[T]() -> Int
+    return 1
+
+routine start()
+    var x = make()
+    return

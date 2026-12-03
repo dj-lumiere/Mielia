@@ -1,0 +1,10 @@
+record Rect
+    w: Int
+    area: Int
+
+@property
+routine Rect.area() -> Int
+    return me.w
+
+routine start()
+    return

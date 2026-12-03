@@ -1,0 +1,7 @@
+routine give() -> Int
+    return 1
+
+routine start()
+    var a = check give()
+    var b = a
+    return

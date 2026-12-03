@@ -1,0 +1,5 @@
+import Lib
+
+routine start()
+    var b = Box(id: 1, shown: 2)
+    return

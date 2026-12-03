@@ -1,0 +1,11 @@
+variant Number
+    Int
+    Text
+    Bool
+
+routine start()
+    var n: Number = "hi"
+    when n
+        is Int => nothing
+        else as rest => nothing
+    return

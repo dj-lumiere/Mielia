@@ -1,0 +1,6 @@
+@throws([AbsentValueError])
+infallible routine calm()
+    return
+
+routine start()
+    return
