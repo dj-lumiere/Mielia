@@ -1,0 +1,22 @@
+lone: alive false
+chain of 1000: tail alive false
+nothing to collect: 0
+self loop: alive true
+self loop: collected 1 alive false
+pair: alive true
+pair: collected 2 alive false
+ring of 50: alive true
+ring of 50: collected 50 alive false
+group through a list: alive true
+group through a list: collected 6 alive false
+registry through a dict: alive true
+registry through a dict: collected 10 alive false
+button through a lambda: alive true
+button through a lambda: collected 2 alive false
+loop in use: collected 0 alive true
+loop let go: collected 1 alive false
+pair under an anchor: collected 0 alive true
+pair let go: collected 2 alive false
+100 pairs: collected 200
+again: collected 0
+DONE

@@ -1,0 +1,146 @@
+module Tests/StdlibMi/CycleReclaimApi
+
+import IO/Console
+import ObjectHacker
+
+# When objects go away. An object nothing holds goes as soon as the last name lets go of it, with no collection.
+# Objects that only hold each other go at the next `cyclic_collect()`, whatever holds the link: a member variable, a
+# list, a dict or a lambda. An object still in use, or held by one that is, stays.
+# A count takes in what the cycle holds: a list is two objects (the list and its places), a dict is seven (the dict,
+# its hash index with two rows of places, and three rows of places), and a lambda's captured values are one.
+
+entity Node
+    next: Node?
+    id: Int
+
+entity Group
+    members: List[Member]
+
+entity Member
+    group: Group
+    name: Text
+
+entity Registry
+    entries: Dict[Text, Entry]
+
+entity Entry
+    registry: Registry
+    key: Text
+
+entity Button
+    label: Text
+    on_click: Callable[(), Text]
+
+routine lone() -> Watched[Node]
+    var n = Node(next: none, id: 1)
+    return watch(target: n)
+
+# A chain with no way back: letting go of the head lets go of every node after it.
+routine chain(length: Int) -> Watched[Node]
+    var head = Node(next: none, id: 0)
+    var tail = head
+    for i in 1 til length
+        var n = Node(next: none, id: i)
+        tail.next = n
+        tail = n
+    return watch(target: tail)
+
+routine self_loop() -> Watched[Node]
+    var n = Node(next: none, id: 1)
+    n.next = n
+    return watch(target: n)
+
+routine pair() -> Watched[Node]
+    var a = Node(next: none, id: 1)
+    var b = Node(next: a, id: 2)
+    a.next = b
+    return watch(target: a)
+
+routine ring(size: Int) -> Watched[Node]
+    var head = Node(next: none, id: 0)
+    var tail = head
+    for i in 1 til size
+        var n = Node(next: none, id: i)
+        tail.next = n
+        tail = n
+    tail.next = head
+    return watch(target: tail)
+
+routine group(size: Int) -> Watched[Member]
+    var g = Group(members: [])
+    for i in 0 til size
+        g.members.add_last(Member(group: g, name: f"m{i}"))
+    return watch(target: g.members[size - 1])
+
+routine registry() -> Watched[Entry]
+    var r = Registry(entries: Dict[Text, Entry]())
+    r.entries["a"] = Entry(registry: r, key: "a")
+    r.entries["b"] = Entry(registry: r, key: "b")
+    return watch(target: r.entries["b"])
+
+routine button() -> Watched[Button]
+    var b = Button(label: "ok", on_click: () => "nothing")
+    b.on_click = () => b.label
+    return watch(target: b)
+
+# A pair that the anchor still reaches.
+routine hang(anchor: Node) -> Watched[Node]
+    var a = Node(next: none, id: 11)
+    var b = Node(next: a, id: 12)
+    a.next = b
+    anchor.next = a
+    return watch(target: b)
+
+routine start()
+    # Cycles left by earlier programs are reaped first, so the counts below are this program's own.
+    cyclic_collect()
+
+    var one = lone()
+    show(f"lone: alive {one.is_alive()}")
+    var line = chain(length: 1000)
+    show(f"chain of 1000: tail alive {line.is_alive()}")
+    show(f"nothing to collect: {cyclic_collect()}")
+
+    var s = self_loop()
+    show(f"self loop: alive {s.is_alive()}")
+    show(f"self loop: collected {cyclic_collect()} alive {s.is_alive()}")
+
+    var p = pair()
+    show(f"pair: alive {p.is_alive()}")
+    show(f"pair: collected {cyclic_collect()} alive {p.is_alive()}")
+
+    var r = ring(size: 50)
+    show(f"ring of 50: alive {r.is_alive()}")
+    show(f"ring of 50: collected {cyclic_collect()} alive {r.is_alive()}")
+
+    var g = group(size: 3)
+    show(f"group through a list: alive {g.is_alive()}")
+    show(f"group through a list: collected {cyclic_collect()} alive {g.is_alive()}")
+
+    var e = registry()
+    show(f"registry through a dict: alive {e.is_alive()}")
+    show(f"registry through a dict: collected {cyclic_collect()} alive {e.is_alive()}")
+
+    var b = button()
+    show(f"button through a lambda: alive {b.is_alive()}")
+    show(f"button through a lambda: collected {cyclic_collect()} alive {b.is_alive()}")
+
+    var kept = Node(next: none, id: 7)
+    kept.next = kept
+    var kept_seen = watch(target: kept)
+    show(f"loop in use: collected {cyclic_collect()} alive {kept_seen.is_alive()}")
+    kept = Node(next: none, id: 8)
+    show(f"loop let go: collected {cyclic_collect()} alive {kept_seen.is_alive()}")
+
+    var anchor = Node(next: none, id: 10)
+    var hung = hang(anchor: anchor)
+    show(f"pair under an anchor: collected {cyclic_collect()} alive {hung.is_alive()}")
+    anchor.next = none
+    show(f"pair let go: collected {cyclic_collect()} alive {hung.is_alive()}")
+
+    for round in 0 til 100
+        pair()
+    show(f"100 pairs: collected {cyclic_collect()}")
+    show(f"again: collected {cyclic_collect()}")
+    show("DONE")
+    return
