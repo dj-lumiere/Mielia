@@ -1724,7 +1724,7 @@ name = "my-app"
 
 [target]
 executable = "MainModule"   # the entry MODULE name, not a file path
-module_paths = ["../shared"]  # folders whose modules join the solution (optional), a header-less file is named by its place
+module_paths = ["../shared"]  # folders whose modules join the project (optional), a header-less file is named by its place
 mode = "debug"              # debug | debug-jit | release | release-time | release-space
 ```
 

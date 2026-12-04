@@ -176,7 +176,7 @@ mielia lsp                                Run the language server (for an editor
 mielia help | version
 ```
 
-There are no build flags. A solution is configured in a `config.toml` manifest, the same one
+There are no build flags. A project is configured in a `config.toml` manifest, the same one
 Revare uses (see the
 [Revare README](https://github.com/dj-lumiere/Revare#command-line)), and the standard library
 is found next to the `mielia` executable, so a `.mie` file anywhere on disk builds.
