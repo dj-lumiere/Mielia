@@ -37,7 +37,7 @@ public class NoticeTests
     }
 
     [Fact]
-    public void DocNotes_WrongParamLines_AreNotesEverywhere_NoDocOnlyWhenImported()
+    public void DocNotes_WrongParamLines_AreNotes_NoDocIsNone()
     {
         List<SemanticWarning> alone = DocNotes(notices: AnalyzeMielia(source: """
                                                                               routine bare(x: Int) -> Int
@@ -59,7 +59,7 @@ public class NoticeTests
     }
 
     [Fact]
-    public void DocNotes_RoutineOfAnImportedModule_NeedsADocComment()
+    public void DocNotes_RoutineOfAnImportedModule_NeedsNoDocComment()
     {
         const string lib = "/virtual/docs/doclib.mie";
         const string entry = "/virtual/docs/docuse.mie";
@@ -68,8 +68,6 @@ public class NoticeTests
         var analyzer = new Builder.Verification.SemanticVerifier(language: TypeModel.Enums.Language.Mielia);
         AnalysisResult result = analyzer.AnalyzeMultiple(files: [(libProgram, lib), (entryProgram, entry)]);
         List<SemanticWarning> notes = DocNotes(notices: result.Notices);
-        Assert.Contains(collection: notes, filter: n => n.Code == SemanticWarningCode.RoutineHasNoDocComment &&
-                                                       n.Location.FileName == lib && n.CodeString == "ME-W305");
-        Assert.DoesNotContain(collection: notes, filter: n => n.Location.FileName == entry);
+        Assert.DoesNotContain(collection: notes, filter: n => n.Code == SemanticWarningCode.RoutineHasNoDocComment);
     }
 }

@@ -95,9 +95,8 @@ through a `.rvr` module the program imports (section 18).
     A call made for its result and left unused (`name.trim()` on its own line) builds and gets a NOTE, `note[ME-W007]`,
     from `check` and the language server (never from a build). The stdlib marks by-product results
     `@discardable` (`Set.add`/`remove`, `Dict.remove`, `Sorted*`), which get none.
-    Doc comment notes: ME-W305 a routine with no `###` doc comment, only for a routine of a module another file
-    imports (not the entry file, a script or the REPL), ME-W306 a parameter with no `:param` line, ME-W307 a `:param`
-    line naming no parameter (these two everywhere). There is no `:returns:` note. Files under a `tests`, `playground`,
+    Doc comment notes: ME-W306 a parameter with no `:param` line, ME-W307 a `:param` line naming no parameter. A
+    routine with no `###` doc comment gets no note (Mielia has no ME-W305), and there is no `:returns:` note. Files under a `tests`, `playground`,
     `scratch` or `generated` folder are exempt.
     Other notes: `until false` gets ME-W304 with the quick fix "Write 'loop'", the body of `until true` gets
     ME-W057 and is shown faded (as is code after an unconditional `return`, ME-S786,
