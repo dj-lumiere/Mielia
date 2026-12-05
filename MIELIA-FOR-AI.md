@@ -1726,7 +1726,15 @@ name = "my-app"
 executable = "MainModule"   # the entry MODULE name, not a file path
 module_paths = ["../shared"]  # folders whose modules join the project (optional), a header-less file is named by its place
 mode = "debug"              # debug | debug-jit | release | release-time | release-space
+hot-reload = true           # with debug-jit: `mielia run` swaps in the routines of each saved file
 ```
+
+- **Hot reload** (`hot-reload = true` with `mode = "debug-jit"`, a `.mie` entry only): `mielia run` keeps the JIT session
+  open and watches the project folder's `.mie`/`.rvr` files. A save builds the program again and every routine written
+  in a project file gets its new body: calls made after the swap run the new code, a running frame finishes on the old
+  one (so a loop in `start` keeps its body), and variables, globals and entities keep their values. A build error is
+  printed and the old code stays. A change to a type's member variables or a routine's result type is refused with a
+  message naming it (restart to use it). `mielia build` and the release modes have no hot reload.
 
 - A section or key `config.toml` does not read is a build error naming it, and the key meant when there is one (`module-paths` →
   "Did you mean module_paths?"). The multi-word keys are `module_paths`, `c_libraries`, `library_paths` and the hyphenated rest.
@@ -1845,13 +1853,13 @@ A Mielia program may import Revare (`.rvr`) modules; a Revare program may not im
 Built and tested: the language described above, end to end: shared entities with cycle collection,
 nullable entities, script mode, globals, `Int`/`Decimal` defaults, the error model, Work
 concurrency, the iterate-and-mutate checks, C through imported `.rvr` modules, and `ObjectHacker`'s
-`Unknown`, `type_info`, `peek`/`poke`/`poked`, `call`/`create`, the program's own annotations, `when_changed`, `implant` and `watch`. The `StdlibMi` fixtures run in CI with their expected output.
+`Unknown`, `type_info`, `peek`/`poke`/`poked`, `call`/`create`, the program's own annotations, `when_changed`, `implant` and `watch`, and hot reload of routines. The `StdlibMi` fixtures run in CI with their expected output.
 
 Not built yet:
 
-- a REPL and hot reload;
-- `ObjectHacker`'s `when_destroyed`; annotations on parameters and member variables;
-  hot reload and `morph` come after 0.5.
+- a REPL;
+- `ObjectHacker`'s `when_destroyed`; annotations on parameters and member variables; `morph` (so hot reload does not
+  yet carry live values over a change of member variables).
 
 When generating Mielia: start from the closest `Mielia/tests/Fixtures/StdlibMi/*.mie` program, name every
 argument, return a value on every path of a routine that has one, use bare `Int`/`Decimal` numbers, and
