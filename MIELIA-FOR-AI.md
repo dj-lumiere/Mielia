@@ -176,7 +176,8 @@ it (`System`: the basic types, `List`/`Dict`/`Set`, `Optional`, errors; `System/
 (`IO/Console`), files (`IO/File`), and the environment (`IO/Environment`). Import the rest: `Collections` (`SortedDict`, `BitList`,
 `PriorityQueue`, …), `EmitterTools` (emitter adapters), `Text/Patterns` (text patterns, below), `ObjectHacker`
 (`type_name(of: x)`, reflection, section 19). Writing an import that is already in the prelude (many fixtures write `import IO/Console`) is
-harmless. A standard library module is its folder (`Mielia/Standard/System/Text/` is `System/Text`), and a
+harmless. A free routine of the program with the name and parameter types of a routine in these always-available
+modules (not `secret`) is ME-S449: a call could mean either one, so the program's routine is renamed. A standard library module is its folder (`Mielia/Standard/System/Text/` is `System/Text`), and a
 `module` line that names another module is a build error. `migrate --step modules` drops imports of `Core` and
 `Numerics` and rewrites `Core.X` to `System.X`.
 
