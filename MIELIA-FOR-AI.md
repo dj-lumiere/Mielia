@@ -1734,8 +1734,13 @@ hot-reload = true           # with debug-jit: `mielia run` swaps in the routines
   open and watches the project folder's `.mie`/`.rvr` files. A save builds the program again and every routine written
   in a project file gets its new body: calls made after the swap run the new code, a running frame finishes on the old
   one (so a loop in `start` keeps its body), and variables, globals and entities keep their values. A build error is
-  printed and the old code stays. A change to a type's member variables or a routine's result type is refused with a
-  message naming it (restart to use it). `mielia build` and the release modes have no hot reload.
+  printed and the old code stays. A change to a project entity's member variables moves its live entities when
+  `start` next ends a turn of a loop (the builder puts that check there): a member variable with the same name and
+  type keeps its value, a removed one is torn down, a new one starts as zero bytes (allowed only for numbers, `Text`,
+  `Bool`, optionals, flags, a choice with a case of value 0 and records of those). Refused with a message: a new
+  member variable of another type, `start` using that entity's member variables after its loop began, a program that
+  runs work on other threads. A change to a record's member variables or a routine's result type is refused (restart
+  to use it). `mielia build` and the release modes have no hot reload.
 
 - A section or key `config.toml` does not read is a build error naming it, and the key meant when there is one (`module-paths` →
   "Did you mean module_paths?"). The multi-word keys are `module_paths`, `c_libraries`, `library_paths` and the hyphenated rest.
