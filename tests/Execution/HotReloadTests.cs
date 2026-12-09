@@ -150,10 +150,13 @@ public sealed class HotReloadTests
     [Fact]
     public void NewListMemberVariable_IsRefused()
     {
-        string after = TeamBefore
+        // A Windows checkout gives the source file, and so the text above, CRLF line ends.
+        string before = TeamBefore.ReplaceLineEndings(replacementText: "\n");
+        string after = before
             .Replace(oldValue: "    tag: Tag\n", newValue: "    tag: Tag\n    items: List[S64]\n")
             .Replace(oldValue: "tag: tag))", newValue: "tag: tag, items: []))");
-        (_, string errors, _) = RunAndSave(before: TeamBefore, after: after, stopAfterReload: true);
+        Assert.NotEqual(expected: before, actual: after);
+        (_, string errors, _) = RunAndSave(before: before, after: after, stopAfterReload: true);
         Assert.Contains(expectedSubstring: "the new member variable 'items' of Main.Player has no value to start from",
             actualString: errors);
         Assert.DoesNotContain(expectedSubstring: "Roamed", actualString: errors);
