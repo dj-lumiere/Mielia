@@ -302,8 +302,8 @@ modules (not `secret`) is ME-S449: a call could mean either one, so the program'
   `Byte('\x0A')`. `Bytes` shows as the `Bytes(...)` that makes it, `\xHH` per byte: `Bytes("\x47\x45\x54")`. `show`/`alert`
   print that form too. Raw bytes go out through `stdout().push(data:)`.
 - Tuples: `(1, "a")` has type `(Int, Text)`; read `t.item0`, `t.item1`; destructure with
-  `var (q, r) = pair`. `(a, b) = (b, a)` swaps places (locals, member variables); any other tuple on the left is
-  a build error.
+  `var (q, r) = pair`. A tuple of existing places takes the parts of any tuple value: `(v, at) = f(at)` (the right
+  is worked out first, so `(a, b) = (b, a)` swaps, `_` drops a part). The count of places must match (ME-S220).
 
 **Conversions: `x.to[T]()`, the one way to convert.**
 
