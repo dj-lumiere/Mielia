@@ -636,9 +636,13 @@ var label = when
 
 - In a `when` statement an arm may be a block: break the line after `=>` and indent the statements one level,
   as in an `if` body. Keep a one-statement arm on one line. In a `when` that gives a value, a block arm ends with
-  `becomes value`, the arm's value (without it, ME-S307). An arm may also be `throw ...` (`else => throw
-  InvalidValueError(message: word)`): it gives no value, so the other arms decide the type. The failure goes to the
-  caller (in an `infallible` routine it stops the program on the spot).
+  `becomes value`, the arm's value (without it, ME-S307). An arm may also leave with `throw ...`,
+  `break`, `continue` or `return ...` (`else => throw InvalidValueError(input: word, target: "grade")`,
+  `is None => continue`): it gives no value, so the other arms decide the type. A thrown failure goes to the caller
+  (in an `infallible` routine it stops the program on the spot).
+- `??` may leave too: `var w = try ask_word() ?? break` (also `?? continue`, `?? return v`, `?? throw e`). The left
+  side is a `T?` (leaves on `none`) or a `Check[T]` (leaves on any failure). A left side that is never missing is
+  ME-S259. The statement after `??` is checked as itself and ends the expression.
 
 ```mielia
 when terrain
