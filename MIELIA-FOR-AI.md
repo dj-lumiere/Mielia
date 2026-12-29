@@ -920,7 +920,8 @@ routine start()
   are readable); `is Crashables as e` takes any error, so write it after the specific ones; `else as e` after the
   success arm takes every error that is left, as `is Crashables as e` would. `x is NopeError` also works as an expression.
   A `when` (statement or value) passes on every error its arms leave out: `when check ask_word()` with
-  `is EndOfInputError => break` and `is Text as w => w` stops the loop at the end of input and passes any other failure on.
+  `is EndOfInputError => break` and `is Text as w => w` stops the loop at the end of input and passes any other failure on. So `is Crashables as e => throw e`
+  is never needed: leave it out.
 - When the success value is itself a variant, the arms may name the types it holds instead of the whole value
   (`is Deposit as d`, `is Withdraw as w` on `check parse(...)`), and together they must name every one of them.
   The same holds on a plain variant that holds another variant.
