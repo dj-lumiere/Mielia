@@ -470,10 +470,10 @@ routine start()
   `S8`..`S128`), `a.widening_mul(you: b)` is `(low, high)` on every width `U8`..`U256` and `S8`..`S256` (signed:
   `low` unsigned, `high` signed), `a.carrying_mul(you: b, carry: c)` is `a * b + c` as `(low, high)` on every unsigned width.
 - Comparison: `== != < <= > >=`, chained in one expression: `0 <= x <= 10`. A chain goes one way: `<`, `<=`,
-  `==` together or `>`, `>=`, `==` together (`a < b > c`, `!=` and `<=>` in a chain are errors). Every operand of a chain is
-  evaluated once, eagerly, left to right, before any comparison (`a < b < f()` calls `f` even when `a < b`
-  is false), and only the comparisons stop at the first false link, so a failure in any operand is a failure
-  like any other (`try 1 < 5 < 10 // n` recovers it). `==` compares values (it calls `eq`); `===` / `!==`
+  `==` together or `>`, `>=`, `==` together (`a < b > c`, `!=` and `<=>` in a chain are errors). A chain runs like its
+  links joined with `and`, each operand evaluated at most once: left to right, stopping at the first false link
+  (`a < b < f()` does not call `f` when `a < b` is false). A failure in an operand that runs is a failure like any
+  other (`try 1 < 5 < 10 // n` receives it, `try 9 < 5 < 10 // n` is false). `==` compares values (it calls `eq`); `===` / `!==`
   ask whether two entities are the same object (§10).
 - Logic: `and`, `or`, `not` (short-circuiting). Bits on integers: `&`, `|`, `^`, `~`, shifts `<<`, `>>`
   (sign-filling), `>>>` (zero-filling); there is no `<<<`. Shifting by the width or more gives 0 (or the
