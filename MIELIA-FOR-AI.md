@@ -986,7 +986,8 @@ exits with **status 82** (`0x52`, `'R'`). A run that ended with 82 crashed: read
 the stack trace. Status 1 is not a crash. A process killed from outside (SIGKILL, the OS out-of-memory
 killer) dies before Mielia gets control and reports nothing. A run that returns from `start` normally exits with 0,
 or with the status `set_exit_code(code)` (an `S32`, in System) set last: one atomic value, so any task may set it
-and the last call wins. A crash keeps 82 whatever was set.
+and the last call wins. A crash keeps 82 whatever was set. No program sets 82 itself: `set_exit_code(82)` is
+ME-S518, and 82 computed at run time throws `ReservedExitCodeError`.
 
 ## 12. Generics and protocols
 

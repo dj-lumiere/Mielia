@@ -1,0 +1,15 @@
+module System
+
+# Each declaration below creates nothing: `@rv` names the shared declaration it shows, and validate-stdlib
+# checks that the two still match.
+
+### Represents the crashable raised when a program sets the exit status 82, the status every crash ends the process
+### with.
+@rv("ReservedExitCodeError")
+crashable ReservedExitCodeError
+    nothing
+
+### Returns the default message for setting the crash's exit status.
+### :returns: The resulting `Text` value.
+@rv("ReservedExitCodeError.crash_message")
+routine ReservedExitCodeError.crash_message() -> Text
